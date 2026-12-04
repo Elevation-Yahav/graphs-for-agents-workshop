@@ -1,0 +1,105 @@
+# Graphs for AI Agents: workshop repo
+
+Hands-on code for the lecture on knowledge graphs, GraphRAG and graphs for AI agents,
+based on *Graphs Meet AI Agents: Taxonomy, Progress, and Future Opportunities*
+([arXiv 2506.18019](https://arxiv.org/abs/2506.18019)).
+
+- **Exercise 1:** build a knowledge graph from a small company corpus, add a graph-enhanced
+  retriever, and compare it with vector RAG on local, multi-hop and global questions.
+- **Exercise 2:** build an agent that plans as a DAG, validates the plan, and runs it in
+  dependency order; then limit its tool choices with a tool graph.
+
+Everything runs locally with Python and `networkx`. No graph database needed.
+
+## Before class: setup
+
+Do this before the lecture, so class time goes to building.
+
+```bash
+git clone https://github.com/Elevation-Yahav/graphs-for-agents-workshop.git
+cd graphs-for-agents-workshop
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=...    # or: export OPENAI_API_KEY=...   (Windows: set ...)
+python check_setup.py
+```
+
+`check_setup.py` should end with "All set." Run every command from the repo root, as a module
+(`python -m exercise1.compare`).
+
+Optional reading: the paper's Introduction and Section V (memory).
+
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Picks the provider. One is enough. |
+| `LLM_MODEL` | Overrides the default model (`claude-haiku-5-5` / `gpt-4.1-mini`). |
+| `LLM_PROVIDER` | Forces `anthropic` or `openai` when both keys are set. |
+| `EMBEDDINGS` | `openai` or `tfidf`. Default: OpenAI embeddings if an OpenAI key is set, otherwise a local TF-IDF model. |
+
+## Layout
+
+```
+data/corpus/          18 short documents about "Fernway", a fictional bank (teams, services, incidents)
+data/questions.yaml   5 questions for Exercise 1, with expected answers
+data/company.json     structured ground truth; Exercise 2's tools read it (Exercise 1 must not)
+common/               LLM, embedding and data helpers
+exercise1/            vector_rag.py (complete), graph_rag.py (TODOs), compare.py
+exercise2/            tools.py (complete), planner.py (TODOs), tool_graph_agent.py (TODOs)
+```
+
+## Opening experiment
+
+```bash
+python -m exercise1.compare --vector-only --question q3
+```
+
+Look at which documents the retriever picked, and at the answer. Is anything missing?
+
+## Exercise 1: Graph memory vs. vector memory
+
+Facts in the corpus are deliberately split across documents, and services go by several names
+("auth-service", "the Auth service", "auth svc").
+
+1. **Extract (10 min).** Write `EXTRACT_PROMPT` in `exercise1/graph_rag.py`. Run
+   `python -m exercise1.graph_rag` to see your triples. Add `--refresh` after changing the prompt
+   (results are cached in `.cache/`).
+2. **Load and resolve (10 min).** Implement `normalize()` and `build_graph()`. Compare the
+   before/after counts in the printed stats.
+3. **Retrieve (15 min).** Implement `find_seeds()` and `neighborhood()`.
+4. **Compare (7 min).** `python -m exercise1.compare` runs all five questions through both
+   retrievers. Mark which answers are correct and fill in the table it prints.
+   Useful flags: `--question q3`, `--show-context`, `--hops 3`.
+
+**Stretch goals**
+
+- Answer the global question (q5) from community summaries: detect communities with
+  `nx.community.louvain_communities`, summarize each one with the LLM, then ask every summary for
+  a partial answer and combine them (Microsoft GraphRAG's global search, simplified).
+- Load the graph into Neo4j (Aura Free or Docker) and answer q4 with a hand-written Cypher query,
+  then with Text2Cypher. Compare.
+
+## Exercise 2: An agent that plans as a DAG
+
+Read the tool docstrings in `exercise2/tools.py` first.
+
+**Part A (25 min)** in `exercise2/planner.py`:
+1. **Plan (8 min):** write `PLAN_PROMPT`.
+2. **Validate (8 min):** implement `validate()`.
+3. **Execute (9 min):** implement `execute()`.
+
+Run `python -m exercise2.planner` (or `--request 2`, `--text "..."`). A good run prints generations
+where independent steps ran together.
+
+**Part B (10 min)** in `exercise2/tool_graph_agent.py`: fill `TOOL_GRAPH` and `candidates()`, then
+compare `python -m exercise2.tool_graph_agent` with `--all-tools` on `avg_prompt_tokens` and `invalid_choices`.
+
+**Stretch goal:** write each executed step's result back into the Exercise 1 graph as an event node
+linked to the entities it touched, then ask what the agent has done about `ledger-service`.
+
+## Sources
+
+- [Graphs Meet AI Agents: Taxonomy, Progress, and Future Opportunities](https://arxiv.org/abs/2506.18019)
+- [GraphRAG: Unlocking LLM discovery on narrative private data](https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/) (Microsoft Research)
+- [GraphRAG Field Guide: RAG patterns](https://neo4j.com/blog/developer/graphrag-field-guide-rag-patterns/) (Neo4j)
+- [Using knowledge graphs to build GraphRAG applications with Amazon Bedrock and Amazon Neptune](https://aws.amazon.com/blogs/database/using-knowledge-graphs-to-build-graphrag-applications-with-amazon-bedrock-and-amazon-neptune/) (AWS)
+- [Enterprise Knowledge Graph walkthrough](https://cloud.google.com/blog/products/ai-machine-learning/enterprise-knowledge-graph-walkthrough) (Google Cloud)

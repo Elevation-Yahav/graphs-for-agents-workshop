@@ -1,0 +1,32 @@
+# Exercise 1 questions. "expected" is for marking answers; students may look at it after running.
+questions:
+  - id: q1
+    type: local
+    question: Who owns the ledger service?
+    expected: The Core Banking team (lead Daniel Levi).
+
+  - id: q2
+    type: local
+    question: What caused incident INC-103?
+    expected: The month-end batch exhausted the ledger-service database connection pool.
+
+  - id: q3
+    type: multi-hop
+    question: Which teams own services that depend directly on the auth service?
+    expected: >
+      Platform (api-gateway), Core Banking (payments-service) and Data (reporting-service).
+      Facts are spread over the architecture overview, two design notes and three team pages.
+
+  - id: q4
+    type: multi-hop
+    question: Which services would be affected by a ledger-service outage, directly or indirectly?
+    expected: >
+      Directly: payments-service, fraud-detection, reporting-service.
+      Indirectly: notifications-service (through payments-service). payments-service is also hit through fraud-detection.
+
+  - id: q5
+    type: global
+    question: What are the recurring causes of incidents across the company?
+    expected: >
+      Three causes, each twice: expired TLS certificates (INC-101, INC-104), config changes deployed
+      without a canary (INC-102, INC-105), and connection pool exhaustion (INC-103, INC-106).

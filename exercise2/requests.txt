@@ -1,0 +1,3 @@
+The auth service is down. Find every service that depends on it, directly or indirectly, the team that owns each one, and the last incident for each service. Then draft one message per team.
+Give me a short report on the most recent incidents in payments-service and in ledger-service, and say who owns each service.
+The ledger is degraded. Notify the owners of the services that depend directly on it.

@@ -1,0 +1,30 @@
+{
+  "_comment": "Structured ground truth for the corpus. Exercise 2's mock tools read this file, standing in for internal APIs (service catalog, incident tracker). Exercise 1 never reads it: students must recover these facts from data/corpus.",
+  "teams": {
+    "Identity": {"lead": "Maya Cohen", "members": ["Eli Sasson"], "owns": ["auth-service"]},
+    "Core Banking": {"lead": "Daniel Levi", "members": ["Rina Golan"], "owns": ["ledger-service", "payments-service"]},
+    "Platform": {"lead": "Noa Peretz", "members": ["Avi Dahan"], "owns": ["api-gateway"]},
+    "Messaging": {"lead": "Omer Katz", "members": [], "owns": ["notifications-service"]},
+    "Risk": {"lead": "Tamar Avraham", "members": [], "owns": ["fraud-detection"]},
+    "Data": {"lead": "Yossi Ben-David", "members": [], "owns": ["reporting-service"]},
+    "Web": {"lead": "Shira Mizrahi", "members": [], "owns": ["customer-portal"]}
+  },
+  "services": {
+    "auth-service": {"depends_on": []},
+    "ledger-service": {"depends_on": []},
+    "api-gateway": {"depends_on": ["auth-service"]},
+    "customer-portal": {"depends_on": ["api-gateway"]},
+    "payments-service": {"depends_on": ["auth-service", "ledger-service", "fraud-detection"]},
+    "fraud-detection": {"depends_on": ["ledger-service"]},
+    "reporting-service": {"depends_on": ["ledger-service", "auth-service"]},
+    "notifications-service": {"depends_on": ["payments-service"]}
+  },
+  "incidents": [
+    {"id": "INC-101", "date": "2026-03-04", "service": "auth-service", "minutes": 47, "cause": "Expired TLS certificate on the token-signing endpoint", "cause_category": "expired certificate"},
+    {"id": "INC-102", "date": "2026-04-18", "service": "payments-service", "minutes": 25, "cause": "Retry-limit config change deployed without a canary", "cause_category": "config change without canary"},
+    {"id": "INC-103", "date": "2026-05-09", "service": "ledger-service", "minutes": 70, "cause": "Month-end batch exhausted the database connection pool", "cause_category": "connection pool exhaustion"},
+    {"id": "INC-104", "date": "2026-07-22", "service": "notifications-service", "minutes": 120, "cause": "Expired TLS certificate for the SMS provider integration", "cause_category": "expired certificate"},
+    {"id": "INC-105", "date": "2026-09-02", "service": "api-gateway", "minutes": 18, "cause": "Rate-limit rules pushed to all nodes without a canary", "cause_category": "config change without canary"},
+    {"id": "INC-106", "date": "2026-10-27", "service": "reporting-service", "minutes": 40, "cause": "Unbounded report queries exhausted the ledger read-replica connection pool", "cause_category": "connection pool exhaustion"}
+  ]
+}
